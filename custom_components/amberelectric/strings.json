@@ -21,5 +21,21 @@
       "no_site": "No site provided",
       "unknown_error": "[%key:common::config_flow::error::unknown%]"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Amber Electric options",
+        "description": "Adjust polling alignment for Amber's 5-minute publishes.",
+        "data": {
+          "publish_slack_seconds": "Publish slack (seconds)",
+          "followup_delay_seconds": "Follow-up delay (seconds)"
+        },
+        "data_description": {
+          "publish_slack_seconds": "Delay after each 5-minute boundary before the first fetch; allows late Amber publishes to land.",
+          "followup_delay_seconds": "Delay for the one-off retry if the aligned fetch didn’t see new data."
+        }
+      }
+    }
   }
 }

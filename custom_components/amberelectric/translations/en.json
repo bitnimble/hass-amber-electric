@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "site_id": "Site ID"
+        },
+        "description": "Go to {api_url} to generate an API key"
+      },
+      "site": {
+        "data": {
+          "site_id": "Site NMI",
+          "site_name": "Site Name"
+        },
+        "description": "Select the NMI of the site you would like to add"
+      }
+    },
+    "error": {
+      "no_site": "No site provided"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Amber Electric options",
+        "description": "Adjust polling alignment for Amber's 5-minute publishes.",
+        "data": {
+          "publish_slack_seconds": "Publish slack (seconds)",
+          "followup_delay_seconds": "Follow-up delay (seconds)"
+        },
+        "data_description": {
+          "publish_slack_seconds": "Delay after each 5-minute boundary before the first fetch; allows late Amber publishes to land.",
+          "followup_delay_seconds": "Delay for the one-off retry if the aligned fetch didn’t see new data."
+        }
+      }
+    }
+  }
+}

@@ -7,8 +7,9 @@ from amberelectric.models.site import Site
 from amberelectric.models.site_status import SiteStatus
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_API_TOKEN
+from homeassistant.helpers import selector
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
@@ -16,7 +17,15 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from .const import CONF_SITE_ID, CONF_SITE_NAME, DOMAIN
+from .const import (
+    CONF_FOLLOWUP_DELAY,
+    CONF_PUBLISH_SLACK,
+    CONF_SITE_ID,
+    CONF_SITE_NAME,
+    DEFAULT_FOLLOWUP_DELAY,
+    DEFAULT_PUBLISH_SLACK,
+    DOMAIN,
+)
 
 API_URL = "https://app.amber.com.au/developers"
 
@@ -148,4 +157,62 @@ class AmberElectricConfigFlow(ConfigFlow, domain=DOMAIN):
                 }
             ),
             errors=self._errors,
+        )
+
+    @staticmethod
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Return the options flow."""
+        return AmberElectricOptionsFlow(config_entry)
+
+
+class AmberElectricOptionsFlow(OptionsFlow):
+    """Handle Amber Electric options."""
+
+    def __init__(self, config_entry: ConfigEntry) -> None:
+        """Store config entry for later use (avoid setting deprecated attribute name)."""
+        super().__init__()
+        self._config_entry = config_entry
+
+    async def async_step_init(
+        self, user_input: dict[str, int] | None = None
+    ) -> ConfigFlowResult:
+        """Manage the options."""
+
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_PUBLISH_SLACK,
+                        default=self._config_entry.options.get(
+                            CONF_PUBLISH_SLACK, DEFAULT_PUBLISH_SLACK
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=60,
+                            step=1,
+                            unit_of_measurement="s",
+                            mode="box",
+                        )
+                    ),
+                    vol.Required(
+                        CONF_FOLLOWUP_DELAY,
+                        default=self._config_entry.options.get(
+                            CONF_FOLLOWUP_DELAY, DEFAULT_FOLLOWUP_DELAY
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=300,
+                            step=1,
+                            unit_of_measurement="s",
+                            mode="box",
+                        )
+                    ),
+                }
+            ),
         )
